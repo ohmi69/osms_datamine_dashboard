@@ -15,7 +15,7 @@ function showZoomTipModal() {
 }
 import { ICONS } from './lib/config.js';
 import { el, $, $$, hideFilterBanner } from './lib/utils.js';
-import state, { loadData, getDataBase } from './lib/data.js';
+import state, { loadData, getDataBase, getMobGifUrl } from './lib/data.js';
 import { TabManager } from './lib/TabManager.js';
 import { ThemeManager } from './lib/ThemeManager.js';
 import { Router } from './lib/Router.js';
@@ -367,7 +367,7 @@ async function init() {
     if (sessionStorage.getItem('tt_intentional')) {
       sessionStorage.removeItem('tt_intentional');
       const overlay = el('div', { className: 'tt-overlay' });
-      const monster = el('img', { className: 'tt-monster', src: './data/images/monsters/dfa7cc8dc3a3d612d44510bcf0b30401.webp', alt: '' });
+      const monster = el('img', { className: 'tt-monster', src: getMobGifUrl('dfa7cc8dc3a3d612d44510bcf0b30401'), alt: '' });
       const ttText = el('div', { className: 'tt-text', textContent: `Time travelling back to ${patchVersion}` });
       overlay.appendChild(monster);
       overlay.appendChild(ttText);
@@ -396,7 +396,7 @@ async function init() {
   if (!isTimeTravelMode && sessionStorage.getItem('tt_returning')) {
     sessionStorage.removeItem('tt_returning');
     const overlay = el('div', { className: 'tt-overlay' });
-    const monster = el('img', { className: 'tt-monster tt-monster--flipped', src: './data/images/monsters/dfa7cc8dc3a3d612d44510bcf0b30401.webp', alt: '' });
+    const monster = el('img', { className: 'tt-monster tt-monster--flipped', src: getMobGifUrl('dfa7cc8dc3a3d612d44510bcf0b30401'), alt: '' });
     const ttText = el('div', { className: 'tt-text', textContent: 'Time travelling back to the present' });
     overlay.appendChild(monster);
     overlay.appendChild(ttText);
@@ -419,7 +419,7 @@ async function init() {
   panels.appendChild(
     el('div', {
       className: 'loading-screen',
-      innerHTML: '<img class="loading-image" src="data/images/monsters/60d6ad07b24fe15ad7f789827946c20b.webp" alt=""><p>Loading data…</p>',
+      innerHTML: `<img class="loading-image" src="${getMobGifUrl('60d6ad07b24fe15ad7f789827946c20b')}" alt=""><p>Loading data…</p>`,
     })
   );
 
