@@ -19,16 +19,16 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 const MAGIC_ACC_PER_INT = 1.2 / 5.1;
 
 export const WEAPON_PROFILES = [
-  { id: '1h-sword',      label: '1H Sword',                          wepMult: 1.80, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
+  { id: '1h-sword',      label: '1H Sword',                          wepMult: 2.00, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: '2h-sword',      label: '2H Sword',                          wepMult: 2.50, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
-  { id: '1h-axe-blunt',  label: '1H Axe / Blunt (60/40 avg)',        wepMult: 1.92, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
+  { id: '1h-axe-blunt',  label: '1H Axe / Blunt (60/40 avg)',        wepMult: 2.12, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: '2h-axe-blunt',  label: '2H Axe / Blunt (60/40 avg)',        wepMult: 2.60, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: 'spear-avg',     label: 'Spear (60/40 avg)',                 wepMult: 2.30, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: 'spear-stab',    label: 'Spear (Stab)',                      wepMult: 3.50, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: 'polearm-avg',   label: 'Polearm (60/40 avg)',               wepMult: 2.70, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: 'polearm-swing', label: 'Polearm (Swing)',                   wepMult: 3.50, primary: 'STR', secondary: 'DEX',       accPerPrimary: 0,    accPerSecondary: 1.2 / 2.5 },
   { id: 'bow',           label: 'Bow (Shoot)',                       wepMult: 2.50, primary: 'DEX', secondary: 'STR',       accPerPrimary: 1.2 / 4.8, accPerSecondary: 0 },
-  { id: 'crossbow',      label: 'Crossbow (Shoot)',                  wepMult: 2.50, primary: 'DEX', secondary: 'STR',       accPerPrimary: 1.2 / 4.8, accPerSecondary: 0 },
+  { id: 'crossbow',      label: 'Crossbow (Shoot)',                  wepMult: 2.70, primary: 'DEX', secondary: 'STR',       accPerPrimary: 1.2 / 4.8, accPerSecondary: 0 },
   { id: 'claw',          label: 'Claw (Normal Shoot)',               wepMult: 2.50, primary: 'LUK', secondary: 'STR + DEX', accPerPrimary: 0.6 / 4,   accPerSecondary: 0 },
   { id: 'claw-l7',       label: 'Claw (Lucky Seven)',                wepMult: 3.00, primary: 'LUK', secondary: 'STR + DEX', accPerPrimary: 0.6 / 4,   accPerSecondary: 0, fixedMastery: 0.50 },
   { id: 'dagger-avg',    label: 'Dagger (60/40 avg)',                wepMult: 1.40, primary: 'LUK', secondary: 'STR + DEX', accPerPrimary: 0.6 / 4,   accPerSecondary: 0 },

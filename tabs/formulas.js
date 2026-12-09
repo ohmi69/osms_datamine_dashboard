@@ -62,21 +62,24 @@ const CRAFT_RULES = [
 
 // Swing / Stab / Shoot / Other, read directly from the damage function in
 // MapleStory.exe. '-' = that action is not reachable for the weapon type.
+// v3.0.0 (build 0ed9420e): builder sub_1402B4F70. 1H Sword, Wand and Staff share one case
+// (1.8 -> 2.0); 1H Axe/Blunt 2.4/1.2/1.8 -> 2.6/1.4/2.0; Crossbow Shoot is split from Bow
+// (weapon type 46 -> 2.7). See tmp/weapon-multipliers-v3-binary.md.
 const WEAPON_MULTS = [
-  ['1H Sword',        1.8, 1.8, '-', 1.8],
+  ['1H Sword',        2,   2,   '-', 2],
   ['2H Sword',        2.5, 2.5, '-', 2.5],
-  ['1H Blunt Weapon', 2.4, 1.2, '-', 1.8],
+  ['1H Blunt Weapon', 2.6, 1.4, '-', 2],
   ['2H Blunt Weapon', 3,   2,   '-', 2.5],
-  ['1H Axe',          2.4, 1.2, '-', 1.8],
+  ['1H Axe',          2.6, 1.4, '-', 2],
   ['2H Axe',          3,   2,   '-', 2.5],
   ['Spear',           1.5, 3.5, '-', 2.5],
   ['Polearm',         3.5, 1.5, '-', 2.5],
   ['Bow',             1,   1,   2.5, 1],
-  ['Crossbow',        1,   1,   2.5, 1],
+  ['Crossbow',        1,   1,   2.7, 1],
   ['Claw',            1,   1,   2.5, 1],
   ['Dagger',          1,   2,   '-', 1.5],
-  ['Wand',            1.8, 1.8, '-', 1.8],
-  ['Staff',           1.8, 1.8, '-', 1.8],
+  ['Wand',            2,   2,   '-', 2],
+  ['Staff',           2,   2,   '-', 2],
   ['Barehanded',      1,   1,   1,   1  ],
 ];
 
@@ -238,7 +241,7 @@ const BASE_DAMAGE_STEPS = [
       'StatRoll and BaseRoll are separate rolls: a hit can land low on one and high on the other, so damage clusters toward the middle.',
       'With the usual StatDiv of 100 and AtkDiv of 50, this reduces to the simple form.',
       'WepMult is chosen by the attack action, not by the skill — see the Weapon Multipliers table.',
-      'Normal Bow, Crossbow, and Claw shots use Shoot (2.5, StatDiv 100). The StatDiv 300 rows apply when meleeing with them — for example, stabbing with a Claw when out of stars (1.0).',
+      'Normal Bow, Crossbow, and Claw shots use Shoot with StatDiv 100. Shoot is 2.5 for Bows and Claws and 2.7 for Crossbows. The StatDiv 300 rows apply when meleeing with them — for example, stabbing with a Claw when out of stars (1.0).',
       'Combo Attack and Elemental Charge both raise Skill Damage % before anything else happens — see Damage Modifications.',
     ],
     cot2: { notes: ['MasteryMult uses a factor of 0.7 instead of 0.8, a 12.5% decrease at every mastery level. At mastery 10, the multiplier is 0.77 instead of 0.88, so minimum physical damage drops slightly.'] },
@@ -2332,7 +2335,7 @@ export function renderFormulas(data, options = {}) {
     base.querySelector('.left').appendChild(baseCredit);
 
     const weapons = section('Weapon Min/Max Multipliers', 'weapon-multipliers', buildWeaponMultTable);
-    weapons.querySelector('.right').appendChild(makeStatusTag('stale', 'Verified against game weapon multiplier data.', null));
+    weapons.querySelector('.right').appendChild(makeStatusTag('stale', 'Read from the weapon multiplier builder in the v3.0.0 client (sub_1402B4F70), which both the damage routines and the stat window call.', null));
     const weaponCredit = el('span', { className: 'formulas-credit' });
     weaponCredit.innerHTML = 'Reverse engineered by <strong>@kirbypickr, @Slash, @cptbattler, @ohmi</strong> on Discord';
     weapons.querySelector('.left').appendChild(weaponCredit);
