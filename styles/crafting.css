@@ -358,6 +358,31 @@
   color: var(--text);
   font-weight: 700;
 }
+.mob-tooltip-elem-diff {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.mob-tooltip-elem-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.mob-tooltip-elem-group .elem-badge {
+  margin-right: 0;
+  font-size: 10px;
+  padding: 1px 5px;
+}
+.mob-tooltip-elem-before {
+  opacity: .6;
+}
+.mob-tooltip-elem-arrow {
+  color: var(--dim);
+  opacity: .7;
+}
 .mob-tooltip-changes-more {
   font-size: 10px;
   color: var(--dim);

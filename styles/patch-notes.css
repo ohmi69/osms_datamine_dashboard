@@ -182,23 +182,55 @@
 .pn-jump-btn.active { color: #fff; background: var(--accent); border-color: var(--accent); }
 .pn-jump-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* Changed tiles: the first few diffs under the name. */
+/* Changed tiles: the first few diffs under the name, as a small aligned
+   table (label | before → after | delta). Rows are display:contents so every
+   row shares the wrapper's column tracks. */
 .pn-tile-diffs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px 9px;
-  margin-top: 3px;
-  padding-left: 16px;
-  font-size: 10.5px;
-  line-height: 1.45;
+  display: grid;
+  grid-template-columns: auto auto auto auto 1fr;
+  column-gap: 6px;
+  row-gap: 1px;
+  align-items: baseline;
+  margin-top: 5px;
+  padding: 4px 0 0 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--text);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.pn-tile-diff { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pn-tile-diff-label { color: var(--dim); font-weight: 600; }
-.pn-tile-diff-more { color: var(--dim); font-style: italic; }
-.pn-dir { margin-left: 2px; font-size: 8px; color: var(--dim); vertical-align: 1px; }
+.pn-tile-diff { display: contents; }
+.pn-tile-diff > span { white-space: nowrap; min-width: 0; }
+.pn-tile-diff-label {
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.pn-tile-diff-before { color: var(--dim); text-align: right; }
+.pn-tile-diff-arrow { color: var(--dim); font-size: 10px; }
+.pn-tile-diff-after { font-weight: 700; text-align: right; }
+.pn-tile-diff-delta {
+  justify-self: end;
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.pn-tile-diff-delta.pn-up   { color: var(--new-badge, #4ade80); }
+.pn-tile-diff-delta.pn-down { color: var(--boss-badge, #f87171); }
+.pn-tile-diff-text {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pn-tile-diff-more {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.pn-tiles > .pn-entry:hover .pn-tile-diff-more { color: var(--accent); }
 
 /* Shape groups inside a summary-mode Changed bucket. Nested collapsibles
    (base.css look); these only tune the header and the closed preview. */
@@ -266,6 +298,21 @@
 .pn-table th.pn-td-members { text-align: left; width: 100%; }
 .pn-table td.pn-td-members { white-space: normal; }
 .pn-cell-members { display: flex; flex-wrap: wrap; gap: 3px; }
+/* Element badges: left-aligned like the Monsters tab so weaknesses always sit
+   at the leading edge. */
+.pn-table th.pn-td-elements,
+.pn-table td.pn-td-elements { text-align: left; }
+.pn-elem-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.pn-cell-elements { flex-wrap: nowrap; }
+.pn-elem-badges .elem-badge,
+.pn-chips .elem-badge { margin-right: 0; }
+.pn-field-elements { align-items: center; }
+.pn-elem-before { opacity: .6; }
 .pn-chip-more { cursor: help; }
 .pn-td-text { color: var(--dim); font-size: 11px; }
 .pn-cell-diff { display: inline-flex; gap: 5px; align-items: baseline; }

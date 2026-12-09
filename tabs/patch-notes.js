@@ -1,6 +1,7 @@
-import { el, makeCollapsible, makeCopyableId, makeThumbnail,
+import { el, makeCollapsible, makeCopyableId, makeThumbnail, makeElementBadge,
          makeDeepLinkButton, makeSearchBox, makePillGroup, makeMatcher, makeHideToggle,
          enableMobileFilterDrawer } from '../lib/utils.js';
+import { describeElements, parseElementsValue } from '../lib/constants.js';
 import { attachTooltip } from '../lib/tooltip.js';
 import { loadPatchNotesFile } from '../lib/data.js';
 import { composePatchNotes, extractBuilds, findDiffRange } from '../lib/patch-diff-compose.js';
@@ -31,6 +32,29 @@ let lookups = null;
 function shown(value) {
   const text = value === null || value === undefined ? '' : String(value);
   return text.trim() === '' ? '-' : text;
+}
+
+function makeElementBadges(elems, extraClass = '') {
+  const cls = extraClass ? `pn-elem-badges ${extraClass}` : 'pn-elem-badges';
+  return el('span', { className: cls }, ...elems.map((elem) => makeElementBadge(elem)));
+}
+
+function parseElementField(field) {
+  if (!field || (field.field !== 'elements' && field.label !== 'Elements')) return null;
+  if (field.added?.length || field.removed?.length) return null;
+  const bMap = parseElementsValue(field.before);
+  const aMap = parseElementsValue(field.after);
+  if (bMap === null || aMap === null) return null;
+  const before = describeElements(bMap);
+  const after = describeElements(aMap);
+  if (!before.length && !after.length) return null;
+  return { before, after };
+}
+
+function formatElementsCompact(elems) {
+  return elems.length
+    ? elems.map((elem) => `${elem.emoji ? `${elem.emoji} ` : ''}${elem.name} ${elem.effect}`).join(', ')
+    : '-';
 }
 
 function buildLookups(data) {
@@ -230,6 +254,20 @@ function buildFieldRow(field, onNavigate) {
 
   // before / arrow / after share one grid cell so they stay on a single line
   // and wrap together, rather than each claiming its own row.
+  const elemDiff = parseElementField(field);
+  if (elemDiff) {
+    const values = el('span', { className: 'pn-field-values pn-field-elements' });
+    values.appendChild(elemDiff.before.length
+      ? makeElementBadges(elemDiff.before, 'pn-elem-before')
+      : el('span', { className: 'pn-field-before', textContent: '-' }));
+    values.appendChild(el('span', { className: 'pn-arrow-sm', textContent: '→' }));
+    values.appendChild(elemDiff.after.length
+      ? makeElementBadges(elemDiff.after, 'pn-elem-after')
+      : el('span', { className: 'pn-field-after', textContent: '-' }));
+    row.appendChild(values);
+    return row;
+  }
+
   const hasMemberChanges = Boolean(field.added?.length || field.removed?.length);
   if (!(hasMemberChanges && field.before === field.after)
       && (field.before !== null && field.before !== undefined
@@ -669,37 +707,63 @@ function wordDiff(before, after) {
   return ops;
 }
 
-// Compact "what changed" line for a collapsed tile: the first few diffs as
-// `Label before→after`, with a neutral direction mark on numeric changes.
+// Relative size of a numeric change, for the tile's last column: a signed
+// percent, or a multiplier once the value has grown tenfold or more
+// (10→999 reads better as ×100 than +9890%). Null when there's no base.
+function tileDelta(b, a) {
+  if (!b || a === b) return null;
+  const ratio = a / b;
+  if (b > 0 && ratio >= 10) return `×${Math.round(ratio)}`;
+  const pct = Math.round((ratio - 1) * 100);
+  if (pct === 0) return a > b ? '+<1%' : '−<1%';
+  return `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`;
+}
+
+// Compact "what changed" table for a collapsed tile. Each of the first few
+// diffs gets one row: label | before → after | delta. The columns line up
+// across rows, so a tile reads like a small stat table instead of running
+// text. Deltas take the same green-up / red-down colours as .pn-delta in the
+// diff tables.
 const PN_TILE_DIFFS = 3;
 function buildTileDiffs(fields) {
   const wrap = el('div', { className: 'pn-tile-diffs' });
   fields.slice(0, PN_TILE_DIFFS).forEach((f) => {
-    const item = el('span', { className: 'pn-tile-diff' });
-    item.appendChild(el('span', { className: 'pn-tile-diff-label', textContent: f.label }));
+    const row = el('div', { className: 'pn-tile-diff' });
+    row.appendChild(el('span', { className: 'pn-tile-diff-label', textContent: f.label }));
+    // Non-numeric rows span the value columns with one text cell.
+    const text = (t) => row.appendChild(el('span', { className: 'pn-tile-diff-text', textContent: t }));
+    const elemDiff = parseElementField(f);
     if (f.long) {
       // Prose doesn't fit a tile; the word diff lives in the modal and in
       // Detailed view. The tile only says that the text changed.
-      item.appendChild(document.createTextNode(' changed'));
+      text('changed');
+    } else if (elemDiff) {
+      text(`${formatElementsCompact(elemDiff.before)} → ${formatElementsCompact(elemDiff.after)}`);
     } else if (hasMembers(f) && f.before === f.after) {
       const parts = [];
-      if (f.added?.length) parts.push(`+${f.added.length}`);
-      if (f.removed?.length) parts.push(`−${f.removed.length}`);
-      item.appendChild(document.createTextNode(` ${parts.join(' ')}`));
+      if (f.added?.length) parts.push(`+${f.added.length} added`);
+      if (f.removed?.length) parts.push(`−${f.removed.length} removed`);
+      text(parts.join(', '));
     } else {
-      item.appendChild(document.createTextNode(` ${shown(f.before)}→${shown(f.after)}`));
       const b = parseNum(f.before);
       const a = parseNum(f.after);
-      if (typeof b === 'number' && typeof a === 'number' && !Number.isNaN(b) && !Number.isNaN(a) && a !== b) {
-        item.appendChild(el('span', { className: 'pn-dir', textContent: a > b ? '▲' : '▼' }));
-      }
+      const numeric = typeof b === 'number' && typeof a === 'number'
+        && !Number.isNaN(b) && !Number.isNaN(a);
+      row.appendChild(el('span', { className: 'pn-tile-diff-before', textContent: shown(f.before) }));
+      row.appendChild(el('span', { className: 'pn-tile-diff-arrow', textContent: '→' }));
+      row.appendChild(el('span', { className: 'pn-tile-diff-after', textContent: shown(f.after) }));
+      const delta = numeric ? tileDelta(b, a) : null;
+      row.appendChild(el('span', {
+        className: `pn-tile-diff-delta${delta ? (a > b ? ' pn-up' : ' pn-down') : ''}`,
+        textContent: delta ? `${a > b ? '▲' : '▼'} ${delta.replace(/^[+−]/, '')}` : '',
+      }));
     }
-    wrap.appendChild(item);
+    wrap.appendChild(row);
   });
   if (fields.length > PN_TILE_DIFFS) {
-    wrap.appendChild(el('span', {
-      className: 'pn-tile-diff pn-tile-diff-more',
-      textContent: `+${fields.length - PN_TILE_DIFFS} more`,
+    wrap.appendChild(el('div', {
+      className: 'pn-tile-diff-more',
+      textContent: `+${fields.length - PN_TILE_DIFFS} more changes`,
     }));
   }
   return wrap;
@@ -746,10 +810,12 @@ function buildEntryTable(rows, columns, section, bucket, onNavigate,
     tr.appendChild(nameCell(row.entry));
     columns.forEach((col) => {
       const cell = row.cells.get(col);
-      const cls = metaFor(col).cls;
+      const meta = metaFor(col);
+      const cls = meta.cls;
+      const emptyText = meta.empty !== undefined ? meta.empty : '·';
       tr.appendChild(cell
         ? el('td', { className: cls || 'pn-td-num' }, cell.node)
-        : el('td', { className: cls || 'pn-td-same', textContent: cls ? '' : '·' }));
+        : el('td', { className: cls ? `${cls} pn-td-same` : 'pn-td-same', textContent: emptyText }));
     });
     return { row, tr };
   });
@@ -866,7 +932,7 @@ function buildDiffTable(entries, section, bucket, onNavigate) {
     if (memberCols.has(col)) {
       const key = `${col}\u0000members`;
       ordered.push(key);
-      columnMeta.set(key, { label: `${col} added / removed`, cls: 'pn-td-members' });
+      columnMeta.set(key, { label: `${col} added / removed`, cls: 'pn-td-members', empty: '' });
     }
     ordered.push(col);
   });
@@ -914,9 +980,10 @@ function mergeColumns(columns, labels) {
 }
 
 // Added monsters carry their stats as "Lv.20 · HP 18,550 · ..." meta strings.
-// Rows of such tokens split into one numeric column per stat; any other meta
-// row (Elements chips) becomes one text column. An entry needs at least one
-// stat row to qualify, and entries with prose stay as normal rows.
+// Rows of such tokens split into one numeric column per stat; Elements render
+// as the shared mob element badges, and any other meta row becomes one text
+// column. An entry needs at least one stat row to qualify, and entries with
+// prose stay as normal rows.
 const STAT_TOKEN = /^(?:(Lv)\.\s*(-?[\d,]+)|([A-Za-z][A-Za-z.]*(?: [A-Za-z.]+)*) (-?[\d,]+))$/;
 function parseStatMeta(entry) {
   const meta = entry.meta || [];
@@ -925,6 +992,13 @@ function parseStatMeta(entry) {
   let statRows = 0;
   for (const m of meta) {
     if (m.items?.length) {
+      if (m.label === 'Elements') {
+        const elems = describeElements(parseElementsValue(m.items));
+        if (elems.length) {
+          cells.set(m.label, { elements: elems });
+          continue;
+        }
+      }
       cells.set(m.label, { text: m.items.map((it) => (typeof it === 'string' ? it : it.name)).join(', ') });
       continue;
     }
@@ -942,18 +1016,27 @@ function parseStatMeta(entry) {
 
 function buildStatTable(entries, section, bucket, onNavigate) {
   const columns = [];
+  const columnMeta = new Map();
   const rows = entries.map((entry) => {
     const parsed = parseStatMeta(entry);
     mergeColumns(columns, [...parsed.keys()]);
     const cells = new Map();
     parsed.forEach((value, label) => {
-      cells.set(label, value.num !== undefined
-        ? { node: document.createTextNode(value.num), sort: Number(value.num.replace(/,/g, '')) }
-        : { node: el('span', { className: 'pn-td-text', textContent: value.text }), sort: value.text });
+      if (value.num !== undefined) {
+        cells.set(label, { node: document.createTextNode(value.num), sort: Number(value.num.replace(/,/g, '')) });
+      } else if (value.elements) {
+        columnMeta.set(label, { cls: 'pn-td-elements' });
+        cells.set(label, {
+          node: makeElementBadges(value.elements, 'pn-cell-elements'),
+          sort: value.elements.map((e) => `${e.name} ${e.effect}`).join(', '),
+        });
+      } else {
+        cells.set(label, { node: el('span', { className: 'pn-td-text', textContent: value.text }), sort: value.text });
+      }
     });
     return { entry, cells };
   });
-  return buildEntryTable(rows, columns, section, bucket, onNavigate);
+  return buildEntryTable(rows, columns, section, bucket, onNavigate, { columnMeta });
 }
 
 function buildEntry(entry, bucket, section, onNavigate, opts = {}) {
@@ -1016,8 +1099,13 @@ function buildEntry(entry, bucket, section, onNavigate, opts = {}) {
       metaRow.appendChild(el('span', { className: 'pn-field-label', textContent: m.label }));
       if (m.items?.length) {
         const chips = el('span', { className: 'pn-chips' });
-        m.items.forEach((item) => chips.appendChild(
-          buildChip(item, 'pn-chip-neutral', m.tab, onNavigate)));
+        const elems = m.label === 'Elements' ? describeElements(parseElementsValue(m.items)) : [];
+        if (elems.length) {
+          elems.forEach((elem) => chips.appendChild(makeElementBadge(elem)));
+        } else {
+          m.items.forEach((item) => chips.appendChild(
+            buildChip(item, 'pn-chip-neutral', m.tab, onNavigate)));
+        }
         metaRow.appendChild(chips);
       } else {
         metaRow.appendChild(el('span', { className: 'pn-meta-value', textContent: m.value }));
