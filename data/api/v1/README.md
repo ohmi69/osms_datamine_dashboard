@@ -5,8 +5,8 @@ This is an unofficial dataset and is not affiliated with Nexon.
 
 | | |
 | --- | --- |
-| Client build | `697c569e0500f56b6cc53e329dcc57bda728c862` |
-| Data last modified | 2026-11-24T19:06:14Z (UTC) |
+| Client build | `02576acaad3c1500e01ac72bb0418b0f2f822b36` |
+| Data last modified | 2026-12-09T19:02:58Z (UTC) |
 
 These match `client_build` and `data_updated_at` in `meta.json`, which also has
 a hash and modified time for each file.

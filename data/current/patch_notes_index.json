@@ -1,6 +1,18 @@
 {
   "diffs": [
     {
+      "id": "patch-02576aca",
+      "file": "patch_notes/697c569e_to_02576aca.json",
+      "label": "v3.0.0 \u00b7 Dec 8",
+      "kind": "patch",
+      "phase": "Public Release",
+      "date": "2026-12-08",
+      "before": "697c569e",
+      "after": "02576aca",
+      "before_version": "2.1.0",
+      "after_version": "3.0.0"
+    },
+    {
       "id": "patch-697c569e",
       "file": "patch_notes/9edb6979_to_697c569e.json",
       "label": "v2.1.0 \u00b7 Nov 23",

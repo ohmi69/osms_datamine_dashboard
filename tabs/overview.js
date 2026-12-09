@@ -381,13 +381,13 @@ function buildHero(data, options, historical) {
 function buildRelease(options, data) {
   const row = el('div', { className: 'field-guide-release' },
     el('span', { className: 'field-guide-release__badge', textContent: 'Public Release' }),
-    el('span', { textContent: 'Updated November 24, 2026 · 11:06 PT' }));
+    el('span', { textContent: 'Updated December 9, 2026 · 11:03 PT' }));
   // if (data.patchNotes) row.appendChild(tabLink('patchnotes', options, '', 'Patch notes →'));
   const details = el('details', { className: 'field-guide-release__details' },
     el('summary', { textContent: 'Version info' }),
     el('div', { className: 'field-guide-release__disclosure' },
       el('p', { textContent: 'Some listed content may be unreleased, delayed, or changed before appearing in-game.' }),
-      el('p', {}, 'Game version: ', el('code', { textContent: 'v2.1.0' }), ' · hash ', el('code', { textContent: '697c569e' })),
+      el('p', {}, 'Game version: ', el('code', { textContent: 'v3.0.0' }), ' · hash ', el('code', { textContent: '02576aca' })),
     ));
   row.appendChild(details);
   return row;
