@@ -749,6 +749,12 @@ function buildTileDiffs(fields) {
       const a = parseNum(f.after);
       const numeric = typeof b === 'number' && typeof a === 'number'
         && !Number.isNaN(b) && !Number.isNaN(a);
+      // Per-map rows ("Respawn · The Breathing Rock") are too wide for the
+      // shared columns: the label takes its own line, the values go below it.
+      if (String(f.label).includes(' · ')
+          || `${f.label}${shown(f.before)}${shown(f.after)}`.length > 30) {
+        row.classList.add('pn-tile-diff-stack');
+      }
       row.appendChild(el('span', { className: 'pn-tile-diff-before', textContent: shown(f.before) }));
       row.appendChild(el('span', { className: 'pn-tile-diff-arrow', textContent: '→' }));
       row.appendChild(el('span', { className: 'pn-tile-diff-after', textContent: shown(f.after) }));

@@ -220,6 +220,9 @@
 }
 .pn-tile-diff-delta.pn-up   { color: var(--new-badge, #4ade80); }
 .pn-tile-diff-delta.pn-down { color: var(--boss-badge, #f87171); }
+.pn-tile-diff-stack { display: block; grid-column: 1 / -1; min-width: 0; }
+.pn-tile-diff-stack > span { white-space: normal; overflow-wrap: anywhere; margin-right: 6px; }
+.pn-tile-diff-stack > .pn-tile-diff-label { display: block; margin-right: 0; }
 .pn-tile-diff-text {
   grid-column: 2 / -1;
   overflow: hidden;
