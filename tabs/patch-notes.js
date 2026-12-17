@@ -1270,9 +1270,10 @@ function buildGroupedList(rows, section, onNavigate, opts = {}) {
 // show one bucket at a time. (They used to be nested collapsibles, which put
 // three levels of boxes between the section title and its first entry.)
 //
-// A bucket this small reads fine fully expanded: tiles render as inline rows
-// (the Detailed view layout) and Skills' class groups start open. Bigger
-// buckets keep the tiles and closed groups that keep a large patch glanceable.
+// A bucket this small reads fine expanded: Skills' class groups start open and
+// full-row sections use their inline tables. Tile sections always stay tiles
+// unless the reader turns on Detailed view; a small one just isn't split into
+// shape groups.
 const PN_EXPAND_LIMIT = 12;
 
 function rowsOf(entries, bucket) {
@@ -1340,7 +1341,8 @@ function buildShapeGroups(groups, bucket, section, onNavigate, opts) {
 function buildBucketBlock(bucket, entries, section, onNavigate, isFiltering, opts = {}) {
   if (!entries?.length) return null;
   const rows = rowsOf(entries, bucket);
-  const expand = entries.length <= PN_EXPAND_LIMIT;
+  const small = entries.length <= PN_EXPAND_LIMIT;
+  const expand = small && (opts.detailed || !isTileSection(section));
   if (expand) opts = { ...opts, detailed: true, expand: true };
   const grouped = section.groups?.length || rows.some((r) => r.entry.group);
   const inline = expand || opts.detailed;
@@ -1351,7 +1353,7 @@ function buildBucketBlock(bucket, entries, section, onNavigate, isFiltering, opt
   } else if (bucket.key === 'changed' && inline) {
     list = buildChangedInline(entries, bucket, section, onNavigate, opts);
   } else if (bucket.key === 'changed') {
-    const groups = groupByShape(entries);
+    const groups = small ? null : groupByShape(entries);
     list = groups
       ? buildShapeGroups(groups, bucket, section, onNavigate, opts)
       : buildList(rows, section, onNavigate, opts);
